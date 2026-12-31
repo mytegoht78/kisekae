@@ -144,4 +144,4 @@ document.addEventListener('contextmenu',e=>e.preventDefault());document.addEvent
 // 舞台が低い時（小さい画面・お題の表示中）は、右の5つのボタンが入る大きさに縮める
 new ResizeObserver(()=>{const g=$('stage'),h=g.clientHeight;g.classList.toggle('semai',h<360);g.style.setProperty('--rb',Math.max(34,Math.min(58,(h-44)/5|0))+'px')}).observe($('stage'));
 size();
-</script><!-- 絵や js を変えて公開する時は、?v= の数字をここと絵の読み込み（index/asobi/shou）で全部上げる。端末に残った古い絵を使わせないため --><script src="asobi.js?v=2"></script><script src="shou.js?v=2"></script></body></html>
+</script><!-- 絵や js を変えて公開する時は、?v= の数字をここと絵の読み込み（index/asobi/shou）で全部上げる。端末に残った古い絵を使わせないため --><script src="asobi.js?v=2"></script><script src="shou.js?v=3"></script></body></html>
