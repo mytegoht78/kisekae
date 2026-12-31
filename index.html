@@ -80,6 +80,7 @@ const fx=$('fx'),g=fx.getContext('2d');let ps=[],run=0,W,H;const size=()=>{const
 const shape={star(r){g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.36:r;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.closePath()},heart(r){g.beginPath();g.moveTo(0,r*.9);g.bezierCurveTo(-r*1.5,-r*.2,-r*.7,-r*1.2,0,-r*.4);g.bezierCurveTo(r*.7,-r*1.2,r*1.5,-r*.2,0,r*.9)}};
 function burst(kind,n,cols){const b=$('girl').getBoundingClientRect(),o=fx.getBoundingClientRect(),cx=b.left-o.left+b.width/2,cy=b.top-o.top+b.height*(kind==='heart'?.25:.55);
  for(let i=0;i<n;i++){const a=Math.random()*6.28,q=Math.sqrt(Math.random());ps.push({k:kind,x:cx+Math.cos(a)*b.width*.4*q,y:cy+Math.sin(a)*b.height*(kind==='heart'?.1:.32)*q,vx:Math.cos(a)*60,vy:kind==='heart'?-110-Math.random()*70:Math.sin(a)*50-30,r:b.width*(.02+Math.random()*.035),t:-Math.random()*.25,l:.8+Math.random()*.5,c:cols[i%cols.length],w:Math.random()*2-1})}
+ if(ps.length>60)ps.splice(0,ps.length-60);   // 連打しても積もらないように
  if(!run){run=performance.now();requestAnimationFrame(tick)}}
 function tick(ms){const dt=Math.min(.05,(ms-run)/1000);run=ms;g.clearRect(0,0,W,H);ps=ps.filter(p=>(p.t+=dt)<p.l);for(const p of ps){if(p.t<0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;const k=p.t/p.l;g.save();g.translate(p.x,p.y);g.rotate(p.w*(p.k==='star'?p.t*2:.4));g.globalAlpha=k<.15?k/.15:1-Math.max(0,(k-.5)/.5);shape[p.k](p.r*(.6+.6*Math.sin(k*3.14)));g.fillStyle=p.c;g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();g.restore()}if(ps.length)requestAnimationFrame(tick);else{run=0;g.clearRect(0,0,W,H)}}
 // うれしい顔とジャンプ
