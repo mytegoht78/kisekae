@@ -83,6 +83,6 @@ const pika=()=>tobu('<i class="pk"></i>',innerWidth*(Math.random()<.5?.06+Math.r
 const kamifubuki=()=>{for(let i=0;i<46;i++)tobu(`<i class="kf" style="background:${IR[i%5]}"></i>`,Math.random()*innerWidth,-20,[{transform:'none'},{transform:`translate(${Math.random()*120-60}px,108vh) rotate(${400+Math.random()*700}deg)`}],{duration:2600+Math.random()*2600,delay:Math.random()*1500*HAYA,fill:'backwards',easing:'linear'})};
 $('show').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const k=e.target.closest('.ky');if(k)return naku(k);heart(e.clientX,e.clientY);heart(e.clientX,e.clientY);ding([1047+Math.random()*400|0],'triangle',.07)});
 $('hensB').onclick=henshin;$('showB').onclick=show;$('sclose').onclick=()=>{endShow();ding([523])};$('sowari').onclick=()=>{endShow();happy(1200);jump();ding([784,1047])};$('smou').onclick=()=>{endShow();show()};
-$('hmodo').onclick=()=>{hideBar();if(mae)kiru(mae);ding([784,659,523])};$('hmou').onclick=()=>henshin();
+$('hmodo').onclick=()=>{hideBar();if(mae)kiru(mae);ding([784,659,523])};$('hok').onclick=()=>{hideBar();happy(1600);jump();burst('heart',14,['#ff7fa8','#ffb0c8','#ff5c8d']);ding([784,1047,1319,1568],'triangle');say('とっても にあってるよ！')};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#hbar,#girl,#petB'))hideBar()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('show').hidden)endShow()});
