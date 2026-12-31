@@ -36,8 +36,10 @@ $('seals').onpointerup=endDrag;$('seals').onpointercancel=endDrag;
 const AKEY='kisekae-album';let album=[];try{album=JSON.parse(localStorage.getItem(AKEY))||[]}catch{}
 const keepA=()=>{try{localStorage.setItem(AKEY,JSON.stringify(album))}catch{}};
 const snap=()=>{const c={};for(const d of 'fuskgp')if(S[d])c[ck(d,S[d])]=S.c[ck(d,S[d])]||0;return{f:S.f,h:S.h,u:S.u,s:S.s,k:S.k,g:S.g,p:S.p,lu:S.lu,c,b:S.b,st:S.st.map(a=>[...a]),a:+Math.max(.56,Math.min(1.4,$('stage').clientWidth/$('stage').clientHeight)).toFixed(3)}};
-function shot(p,h){const im=(d,c='')=>`<img class="${c}" src="img/${d==='h'?'h_'+p.h:`${d}_${p[d]}${p.c[d+p[d]]||0}`}.webp" alt="">`,[ushiro,atama,tama]=kami({f:p.f||'tsuin',h:p.h},p.c.f||0),hc=n=>n?`<img class="hc" src="img/${n}.webp" alt="">`:'',s=TSUNAGI.includes(p.u)?'':im('s'),u=im('u'),z=h/480;
- return `<span class="fr" style="width:${480*p.a*z}px;height:${h}px"><span class="shot" style="width:${480*p.a}px;transform:scale(${z})"><span class="bg on b${p.b}"></span><span class="gs">${hc(ushiro)}${im('k')}${SOTO.includes(p.u)?s+u:u+s}${p.g?im('g')+(TESAGE.includes(p.g)?'<img src="img/te.webp" alt="">':''):''}${hc(atama)}${p.h?im('h','hh'):''}${tama?'<img class="hh" src="img/tama.webp" alt="">':''}</span>${p.p?`<span class="gp">${im('p')}</span>`:''}${p.st.map(stHtml).join('')}</span></span>`}
+// 着た姿（写真とショーで使う）。me=true なら、つぶった目も重ねる
+function sugata(p,me){const im=(d,c='')=>`<img class="${c}" src="img/${d==='h'?'h_'+p.h:`${d}_${p[d]}${p.c[d+p[d]]||0}`}.webp" alt="">`,[ushiro,atama,tama]=kami({f:p.f||'tsuin',h:p.h},p.c.f||0),hc=n=>n?`<img class="hc" src="img/${n}.webp" alt="">`:'',s=TSUNAGI.includes(p.u)?'':im('s'),u=im('u');
+ return `<span class="gs">${hc(ushiro)}${im('k')}${SOTO.includes(p.u)?s+u:u+s}${p.g?im('g')+(TESAGE.includes(p.g)?'<img src="img/te.webp" alt="">':''):''}${hc(atama)}${me?'<img class="me" src="img/me.webp" alt="">':''}${p.h?im('h','hh'):''}${tama?'<img class="hh" src="img/tama.webp" alt="">':''}</span>${p.p?`<span class="gp">${im('p')}</span>`:''}`}
+const shot=(p,h)=>{const z=h/480;return `<span class="fr" style="width:${480*p.a*z}px;height:${h}px"><span class="shot" style="width:${480*p.a}px;transform:scale(${z})"><span class="bg on b${p.b}"></span>${sugata(p)}${p.st.map(stHtml).join('')}</span></span>`};
 function shutter(){album.unshift(snap());if(album.length>60)album.length=60;keepA();const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');ding([1568,2093],'square',.05);happy(900);
  const q=document.createElement('div');q.className='pola';q.innerHTML=shot(album[0],Math.min(300,$('stage').clientHeight*.6));$('stage').append(q);const a=$('albumB').getBoundingClientRect(),r=q.getBoundingClientRect(),x=a.left+a.width/2-r.left-r.width/2,y=a.top+a.height/2-r.top-r.height/2;
  q.animate([{transform:'scale(1.15) rotate(-3deg)',opacity:0},{transform:'rotate(-3deg)',opacity:1,offset:.12},{transform:'rotate(-3deg)',opacity:1,offset:.68},{transform:`translate(${x}px,${y}px) scale(.12)`,opacity:.7}],{duration:1500,easing:'ease-in-out'}).onfinish=()=>{q.remove();ding([1047])}}
@@ -48,7 +50,8 @@ function drawAlbum(){const b=$('abody');$('abar').hidden=open<0;$('abar').classL
 $('cameraB').onclick=shutter;$('albumB').onclick=()=>{open=-1;sure=false;$('album').hidden=false;drawAlbum();ding([659,784])};
 $('aclose').onclick=()=>{if(open>=0){open=-1;sure=false;drawAlbum()}else $('album').hidden=true;ding([523])};
 $('abody').onclick=e=>{const b=e.target.closest('.ph');if(b){open=+b.dataset.i;sure=false;drawAlbum();ding([784])}};
-$('akiru').onclick=()=>{const p=album[open];for(const k of['h','u','s','k','g','p','lu','b'])S[k]=p[k]??'';S.f=p.f||'tsuin';Object.assign(S.c,{f:0},p.c);S.st=p.st.map(a=>[...a]);$('album').hidden=true;drawSt();if(tab==='x')tab='u';wear();ding([784,988,1175,1568])};
+const kiru=p=>{for(const k of['h','u','s','k','g','p','lu','b'])S[k]=p[k]??'';S.f=p.f||'tsuin';Object.assign(S.c,{f:0},p.c);S.st=p.st.map(a=>[...a]);drawSt();if(tab==='x')tab='u';wear()};   // 記録した姿に着がえる
+$('akiru').onclick=()=>{$('album').hidden=true;kiru(album[open]);ding([784,988,1175,1568])};
 $('akesu').onclick=()=>{if(!sure){sure=true;drawAlbum();say('この しゃしんを けす？');return}album.splice(open,1);keepA();open=-1;sure=false;drawAlbum();ding([392,262])};$('ayame').onclick=()=>{sure=false;drawAlbum();ding([659])};
 // ---------- お題（まちがいは なし。ぴったりの物があれば名前でほめる） ----------
 // [文, 合うもの（頭 h: 上 u: スカート s: くつ k: 。色つきは 名前0〜3）, 場所]
