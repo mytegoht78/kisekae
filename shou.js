@@ -6,18 +6,18 @@ const yukkuri=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // 変身セット [名前, 着る物（種類:名前+色番号）, 場所]。1行足せば増える
 const HEN=[['キラキラ アイドル','f:rooru2 h:ribon u:idol0 s:idol0 k:idol0 g:',1],['おひめさま','f:hime1 h:tiara u:burausu0 s:chuuru0 k:garasu0 g:paatii0',1],['ウサギさん','f:dango0 h:usagi u:usagi0 s:chuuru0 k:usagi0 g: p:usagi0',2],['ネコさん','f:bobu0 h:neko u:neko0 s:neko0 k:neko0 g:neko0 p:mike0',0],
  ['ほしの まほうつかい','f:hime4 h:hoshi u:hoshi0 s:hoshizora0 k:suniikaa0 g:hoshi0',1],['いちごの ようせい','f:mitsu5 h:ichigo u:ichigo0 s:mizutama0 k:enamel0 g:kago0',2],['おはなの ようせい','f:hime2 h:hana u:seetaa0 s:furiru0 k:ribon0 g:kago0',2],['こおりの プリンセス','f:hime3 h:tiara u:yuki0 s:yuki0 k:garasu0 g:paatii0',1],['クマさん','f:mitsu0 h:kuma u:kon0 s:chekku0 k:buutsu0 g:heart0 p:inu0',0],['うみの セーラーさん','f:poni3 h: u:seeraa0 s:puriitsu0 k:ribon0 g:usagi0',2]];
-const fuku=([,w,b])=>{const o={f:'tsuin',h:'',u:'idol',s:'idol',k:'idol',g:'',p:S.p,c:{},b,st:[],a:1};if(S.p)o.c['p'+S.p]=S.c['p'+S.p]||0;for(const x of w.split(' ')){const [,d,n,c]=x.match(/^(.):([a-z]*)(\d?)$/);o[d]=n;if(n&&d!=='h')o.c[ck(d,n)]=+c||0}o.lu=TSUNAGI.includes(o.u)?S.lu:o.u;return o};
-const eda=p=>{const n=['u','k','g','p',...(TSUNAGI.includes(p.u)?[]:['s'])].filter(d=>p[d]).map(d=>`${d}_${p[d]}${p.c[d+p[d]]||0}`);if(p.h)n.push('h_'+p.h);if(TESAGE.includes(p.g))n.push('te');return[...n,...kami({f:p.f||'tsuin',h:p.h},p.c.f||0).filter(Boolean)]};
+const fuku=([,w,b])=>{const o={f:'tsuin',h:'',u:'idol',s:'idol',k:'idol',g:'',p:S.p,c:{},b,st:[],a:1};if(S.p)o.c['p'+S.p]=S.c['p'+S.p]||0;for(const x of w.split(' ')){const [,d,n,c]=x.match(/^(.):([a-z]*)(\d?)$/);o[d]=n;if(n&&d!=='h')o.c[ck(d,n)]=+c||0}o.lu=TSUNAGI.includes(o.u)?S.lu:o.u;return naosu(o)};
+const eda=p=>{const n=['u','k','g','p',...(TSUNAGI.includes(p.u)?[]:['s'])].filter(d=>p[d]).map(d=>`${d}_${p[d]}${p.c[d+p[d]]||0}`);if(p.h)n.push('h_'+p.h);n.push(ash(p,p.c['l'+p.l]||0));if(TESAGE.includes(p.g))n.push('te');return[...n,...kami({f:p.f||'tsuin',h:p.h},p.c.f||0).filter(Boolean)]};
 const yomu=p=>Promise.race([Promise.all(eda(p).map(n=>{const i=new Image;i.src=`img/${n}.webp`;return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]);   // 絵がそろうまで（長くても2.5秒）待つ
 // ---------- へんしん ----------
 let isogashii=false,mae=null,nokori=[],barT;
 async function henshin(){if(isogashii)return;isogashii=true;hideBar();$('prize').hidden=true;$('odai').hidden||odai(-1);
- if(!nokori.length)nokori=HEN.map((_,i)=>i).sort(()=>Math.random()-.5);const e=HEN[nokori.pop()],p=fuku(e),A=$('app'),G=$('girl'),parts=[['kami','ushiro'],['u'],['s'],['k'],['g','te'],['hat','tama']],hk=(ids,v)=>ids.forEach(i=>$(i).classList.toggle('hikari',v));
+ if(!nokori.length)nokori=HEN.map((_,i)=>i).sort(()=>Math.random()-.5);const e=HEN[nokori.pop()],p=fuku(e),A=$('app'),G=$('girl'),parts=[['kami','ushiro'],['u'],['s'],['l','k'],['g','te'],['hat','tama']],hk=(ids,v)=>ids.forEach(i=>$(i).classList.toggle('hikari',v));
  mae=snap();const yo=yomu(p);A.classList.add('hen','kao');parts.forEach(x=>hk(x,true));say('キラキラ、へんしん！');ding([523,659,784,1047,1319,1568],'triangle',.09);burst('star',40,['#fff','#ffe27a','#ff9cc0','#a9d4f2']);
  const M=$('move');if(!yukkuri)M.animate([{transform:'none'},{transform:'translateY(-7%)'}],{duration:900*HAYA,fill:'forwards',easing:'ease-out',id:'uku'});
  await ms(950);await yo;
  // 光っている間に、絵を全部とりかえる
- for(const k of['f','h','u','s','k','g','p','lu'])S[k]=p[k];S.b=p.b;Object.assign(S.c,p.c);if(tab==='x')tab='u';$('petB').classList.add('mada');draw();
+ for(const k of['f','h','u','s','l','k','g','p','lu'])S[k]=p[k];S.b=p.b;Object.assign(S.c,p.c);if(tab==='x')tab=mt;$('petB').classList.add('mada');draw();
  const mw=yukkuri?null:M.animate([0,1,2,3,4,5,6].map(i=>({transform:`translateY(-7%) scaleX(${i%2?-1:1})`})),{duration:1500*HAYA,easing:'cubic-bezier(.3,0,.5,1)'});
  const R=[...document.querySelectorAll('#maho .wa')];if(!yukkuri)R.forEach((r,i)=>r.animate([{bottom:'0%',opacity:0,transform:'translateX(-50%) scale(.7)'},{opacity:1,offset:.2},{opacity:1,offset:.75},{bottom:'88%',opacity:0,transform:'translateX(-50%) scale(1.15)'}],{duration:1300*HAYA,delay:i*230*HAYA,easing:'ease-in-out'}));
  ding([784,988,1175,1568,1976,2349],'sine',.08);await(mw?made(mw,1500):ms(1500));M.getAnimations().forEach(a=>a.id==='uku'||a.cancel());
@@ -43,7 +43,7 @@ function hakushu(l=2,v=.16){if(!S.snd)return;try{ac??=new(window.AudioContext||w
 let owari;
 // ---------- ファッションショー ----------
 let shNo=0;const JUN=['さいしょは','つぎは','3ばんめは','4ばんめは','さいごは'];
-const looks=()=>{const now=snap(),kind=p=>['f','h','u','s','k','g'].map(d=>p[d]+(p.c[ck(d,p[d])]||0)).join(),L=[now],K=new Set([kind(now)]);for(const p of album){if(L.length>4)break;const q={...p,f:p.f||'tsuin'};if(!K.has(kind(q))){K.add(kind(q));L.push(q)}}for(const e of[...HEN].sort(()=>Math.random()-.5)){if(L.length>2)break;const q=fuku(e);if(!K.has(kind(q))){K.add(kind(q));L.push({...q,b:0})}}return L};
+const looks=()=>{const now=snap(),kind=p=>['f','h','u','s','l','k','g'].map(d=>p[d]+(p.c[ck(d,p[d])]||0)).join(),L=[now],K=new Set([kind(now)]);for(const p of album){if(L.length>4)break;const q={...p,f:p.f||'tsuin'};if(!K.has(kind(q))){K.add(kind(q));L.push(q)}}for(const e of[...HEN].sort(()=>Math.random()-.5)){if(L.length>2)break;const q=fuku(e);if(!K.has(kind(q))){K.add(kind(q));L.push({...q,b:0})}}return L};
 const model=(p,g)=>$el(`<div class="mdl" style="--g:${g}px"><div class="yure">${sugata(p,true)}</div></div>`);
 async function show(){if(isogashii)return;isogashii=true;const no=++shNo,W=$('show'),B=$('butai'),L=looks(),ok=()=>no===shNo,w=async t=>{await ms(t);if(!ok())throw 0};
  hideBar();$('prize').hidden=true;$('odai').hidden||odai(-1);B.innerHTML='';$('smsg').hidden=true;$('smei').textContent='';W.className='';W.hidden=false;
