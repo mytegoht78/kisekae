@@ -17,7 +17,7 @@ const yomu=p=>Promise.race([Promise.all(eda(p).map(n=>{const i=new Image;i.src=`
 let isogashii=false,mae=null,nokori=[],barT;
 async function henshin(){if(isogashii)return;isogashii=true;hideBar();$('prize').hidden=true;$('odai').hidden||odai(-1);
  if(!nokori.length)nokori=HEN.map((_,i)=>i).sort(()=>Math.random()-.5);const e=HEN[nokori.pop()],p=fuku(e),A=$('app'),G=$('girl'),parts=[['kami','ushiro'],['u','acn','acw'],['s'],['l','k'],['g','te'],['hat','tama','acm']],hk=(ids,v)=>ids.forEach(i=>$(i).classList.toggle('hikari',v));
- mae=snap();const yo=yomu(p);A.classList.add('hen','kao');parts.forEach(x=>hk(x,true));say('キラキラ、へんしん！');ding([523,659,784,1047,1319,1568],'triangle',.09);burst('star',40,['#fff','#ffe27a','#ff9cc0','#a9d4f2']);
+ mae=snap();const yo=yomu(p);ugokasu();A.classList.remove('miru');A.classList.add('hen','kao');parts.forEach(x=>hk(x,true));say('キラキラ、へんしん！');ding([523,659,784,1047,1319,1568],'triangle',.09);burst('star',40,['#fff','#ffe27a','#ff9cc0','#a9d4f2']);
  const M=$('move');if(!yukkuri)M.animate([{transform:'none'},{transform:'translateY(-7%)'}],{duration:900*HAYA,fill:'forwards',easing:'ease-out',id:'uku'});
  await ms(950);await yo;
  // 光っている間に、絵を全部とりかえる
@@ -27,7 +27,7 @@ async function henshin(){if(isogashii)return;isogashii=true;hideBar();$('prize')
  ding([784,988,1175,1568,1976,2349],'sine',.08);await(mw?made(mw,1500):ms(1500));M.getAnimations().forEach(a=>a.id==='uku'||a.cancel());
  const Y=[.12,.4,.56,.95,.55,.03],N=[659,784,880,988,1175,1568];
  for(let i=0;i<parts.length;i++){if(i===2&&TSUNAGI.includes(S.u)||i===4&&!S.g||i===5&&!S.h&&!S.m)continue;hk(parts[i],false);if(!i){A.classList.remove('kao');happy(700)}parts[i].forEach(id=>$(id).animate([{scale:'1.14',opacity:.4},{scale:'.98',opacity:1,offset:.6},{scale:'1'}],{duration:320*HAYA}));kirari(Y[i]);ding([N[i],N[i]*1.5],'triangle',.1);await ms(400)}
- parts.forEach(x=>hk(x,false));M.getAnimations().forEach(a=>a.id==='uku'&&a.cancel());A.classList.remove('hen','kao');
+ parts.forEach(x=>hk(x,false));M.getAnimations().forEach(a=>a.id==='uku'&&a.cancel());ugokasu();A.classList.remove('hen','kao');
  const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');$('petB').classList.remove('mada');if(S.p)$('petB').animate([{scale:'0'},{scale:'1.15',offset:.7},{scale:'1'}],{duration:450*HAYA});
  happy(2400);jump();burst('star',40,['#ffe27a','#ff9cc0','#a9d4f2','#fff']);burst('heart',12,['#ff7fa8','#ffb0c8']);ding([784,988,1175,1568,1175,1568],'triangle');say(e[0]+'に、へんしん！');keep();
  $('hname').textContent=`${e[0]}に へんしん！`;isogashii=false;clearTimeout(barT);barT=setTimeout(()=>{$('hbar').hidden=false;barT=setTimeout(hideBar,9000)},2000*HAYA)}   // 足元まで見せてから、ボタンを出す

@@ -22,25 +22,30 @@ const NAN='<svg viewBox="0 0 24 24" fill="none" stroke="#d9a5b6" stroke-width="2
 const stHtml=(a,i)=>`<span class="st" data-i="${i}" style="--x:${a[1]};--y:${a[2]};--s:${[.09,.14,.2][a[3]]};--r:${a[4]}deg">${seal(a[0])}</span>`;
 function drawSt(){$('seals').innerHTML=S.st.map(stHtml).join('')}
 function sealPanel(){$('colors').classList.add('off');$('clothes').innerHTML=`<button class="cl" data-x="" aria-label="ぜんぶ はがす">${NAN}</button>`+SID.map((id,i)=>i<SHAJIME+S.got?`<button class="cl" data-x="${id}" aria-label="シール">${seal(id)}</button>`:`<button class="cl lock" data-x="?" aria-label="おだいを やると もらえるよ">${GIFT}</button>`).join('')}
+// シールとボタンの重なり。x,y はシールの中心（--g が1）、s は大きさ
+function kasanaru(x,y,s,q=0){const t=$('stage').getBoundingClientRect(),cx=t.left+t.width/2+x*G,cy=t.bottom-t.height*.025-y*G,h=s*G/2*(1-q);return[...document.querySelectorAll('#left .rb,#top .rb')].some(b=>{const r=b.getBoundingClientRect();return r.width&&cx+h>r.left&&cx-h<r.right&&cy+h>r.top&&cy-h<r.bottom})}
+// シールを出す所: ボタンの裏と顔の上をよけて選ぶ
+function aki(){const t=$('stage').getBoundingClientRect(),w=Math.min(.6,t.width/2/G-.08),f=$('head').getBoundingClientRect(),fx=(f.left+f.width/2-t.left-t.width/2)/G,k=f.height/G,fy=(t.bottom-t.height*.025-f.bottom)/G;let b=[0,.12];
+ for(let i=0;i<120;i++){const x=(Math.random()*2-1)*w,y=.08+Math.random()*.98;if(kasanaru(x,y,.15))continue;b=[+x.toFixed(3),+y.toFixed(3)];if(i>90||!(Math.abs(x-fx)<k*.17&&y>fy+k*.66&&y<fy+k*1.02))break}return b}
 function sealTap(id){
  if(id==='?'){say('おだいを やると もらえるよ');ding([330,294]);const b=$('odaiB');b.classList.remove('puru');void b.offsetWidth;b.classList.add('puru');return}
- if(!id){S.st=[];ding([523,392])}else{if(S.st.length>=40)S.st.shift();const r=$('stage').getBoundingClientRect(),m=Math.min(.42,r.width/2/G-.09),x=(.2+Math.random()*Math.max(0,m-.2))*(Math.random()<.5?-1:1);S.st.push([id,+x.toFixed(3),+(.25+Math.random()*.6).toFixed(3),1,Math.round(Math.random()*24-12)]);ding([1047,1319])}
+ if(!id){S.st=[];ding([523,392])}else{if(S.st.length>=40)S.st.shift();const [x,y]=aki();S.st.push([id,x,y,1,Math.round(Math.random()*24-12)]);ding([1047,1319])}
  drawSt();keep();const l=$('seals').lastElementChild;if(id&&l)l.classList.add('pop')}
-let G=1;const measure=()=>{G=$('stage').clientHeight*.85;$('stage').style.setProperty('--g',G+'px');size()};new ResizeObserver(measure).observe($('stage'));measure();
+let G=1;const measure=()=>{G=$('stage').clientHeight*.85;$('stage').style.setProperty('--g',G+'px');size();tatsu();hakaru()};new ResizeObserver(measure).observe($('stage'));measure();
 let dr=null;const overGomi=e=>{const r=$('gomi').getBoundingClientRect();return e.clientX>r.left-14&&e.clientX<r.right+14&&e.clientY>r.top-14&&e.clientY<r.bottom+14};
 $('seals').onpointerdown=e=>{const t=e.target.closest('.st');if(!t||dr)return;e.preventDefault();dr={t,i:+t.dataset.i,x:e.clientX,y:e.clientY,a:[...S.st[+t.dataset.i]],m:false,id:e.pointerId};$('seals').setPointerCapture(e.pointerId)};
 $('seals').onpointermove=e=>{if(!dr||e.pointerId!==dr.id)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.m&&Math.hypot(dx,dy)<8)return;dr.m=true;$('stage').classList.add('drag');const a=S.st[dr.i],w=$('stage').clientWidth/2/G;a[1]=+Math.max(-w,Math.min(w,dr.a[1]+dx/G)).toFixed(3);a[2]=+Math.max(-.02,Math.min(1.14,dr.a[2]-dy/G)).toFixed(3);dr.t.style.setProperty('--x',a[1]);dr.t.style.setProperty('--y',a[2]);$('gomi').classList.toggle('hot',overGomi(e))};
-const endDrag=e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr,out=overGomi(e);dr=null;$('stage').classList.remove('drag');$('gomi').classList.remove('hot');if(d.m&&e.type==='pointerup'&&out){S.st.splice(d.i,1);ding([392,262])}else if(!d.m){S.st[d.i][3]=(S.st[d.i][3]+1)%3;ding([784+S.st[d.i][3]*200])}else ding([880]);drawSt();keep()};
+const endDrag=e=>{if(!dr||e.pointerId!==dr.id)return;const d=dr,out=overGomi(e);dr=null;$('stage').classList.remove('drag');$('gomi').classList.remove('hot');if(d.m&&e.type==='pointerup'&&out){S.st.splice(d.i,1);ding([392,262])}else if(!d.m){S.st[d.i][3]=(S.st[d.i][3]+1)%3;ding([784+S.st[d.i][3]*200])}else{const a=S.st[d.i],s=[.09,.14,.2][a[3]];if(!$('app').classList.contains('miru'))for(let i=0;i<60&&kasanaru(a[1],a[2],s,.35);i++)a[1]=+(a[1]-(a[1]>0?.01:-.01)).toFixed(3);ding([880])}drawSt();keep()};   // ボタンの裏に置いたら、つかめる所まで内側へ寄せる（ボタンを隠している時はそのまま）
 $('seals').onpointerup=endDrag;$('seals').onpointercancel=endDrag;
 // ---------- 写真とアルバム（絵ではなく、服装・場所・シールの組み合わせを覚える） ----------
 const AKEY='kisekae-album';let album=[];try{album=JSON.parse(localStorage.getItem(AKEY))||[]}catch{}
 album.forEach(naosu);
 const keepA=()=>{try{localStorage.setItem(AKEY,JSON.stringify(album))}catch{}};
-const snap=()=>{const c={};for(const d of 'fuslkgp')if(S[d])c[ck(d,S[d])]=S.c[ck(d,S[d])]||0;for(const d of TS)if(S[d])c['e'+S[d]]=S.c['e'+S[d]]||0;return{f:S.f,h:S.h,u:S.u,s:S.s,l:S.l,k:S.k,g:S.g,m:S.m,n:S.n,w:S.w,p:S.p,lu:S.lu,c,b:S.b,st:S.st.map(a=>[...a]),a:+Math.max(.56,Math.min(1.4,$('stage').clientWidth/$('stage').clientHeight)).toFixed(3)}};
+const snap=()=>{const c={};for(const d of 'fuslkgp')if(S[d])c[ck(d,S[d])]=S.c[ck(d,S[d])]||0;for(const d of TS)if(S[d])c['e'+S[d]]=S.c['e'+S[d]]||0;return{f:S.f,h:S.h,u:S.u,s:S.s,l:S.l,k:S.k,g:S.g,m:S.m,n:S.n,w:S.w,p:S.p,lu:S.lu,c,b:S.b,x:S.x,z:S.z,st:S.st.map(a=>[...a]),a:+Math.max(.56,Math.min(1.4,$('stage').clientWidth/$('stage').clientHeight)).toFixed(3)}};
 // 着た姿（写真とショーで使う）。me=true なら、つぶった目も重ねる
 function sugata(p,me){const im=(d,c='')=>`<img class="${c}" src="img/${d==='h'?'h_'+p.h:`${d}_${p[d]}${p.c[d+p[d]]||0}`}.webp?v=2" alt="">`,[ushiro,atama,tama]=kami({f:p.f||'tsuin',h:p.h},p.c.f||0),hc=n=>n?`<img class="hc" src="img/${n}.webp?v=2" alt="">`:'',s=TSUNAGI.includes(p.u)?'':im('s'),u=im('u'),ac=(d,c='')=>p[d]?`<img class="${c}" src="img/${ACC(p,d)}.webp?v=2" alt="">`:'';
  return `<span class="gs">${ac('w','hn')}${hc(ushiro)}<img src="img/${ash(p,p.c['l'+p.l]||0)}.webp?v=2" alt="">${p.k?im('k'):''}${SOTO.includes(p.u)?s+u:u+s}${ac('n')}${p.g?im('g')+(TESAGE.includes(p.g)?'<img src="img/'+TEE(p.u)+'.webp" alt="">':''):''}${hc(atama)}${me?'<img class="me" src="img/me.webp" alt="">':''}${ac('m')}${p.h?im('h','hh'):''}${tama?'<img class="hh" src="img/tama.webp" alt="">':''}</span>${p.p?`<span class="gp">${im('p')}</span>`:''}`}
-const shot=(p,h)=>{const z=h/480;return `<span class="fr" style="width:${480*p.a*z}px;height:${h}px"><span class="shot" style="width:${480*p.a}px;transform:scale(${z})"><span class="bg on b${p.b}"></span>${sugata(p)}${p.st.map(stHtml).join('')}</span></span>`};
+const shot=(p,h)=>{const z=h/480;return `<span class="fr" style="width:${480*p.a*z}px;height:${h}px"><span class="shot" style="width:${480*p.a}px;transform:scale(${z});${basho(p.x,p.z,480*p.a/2/408)}"><span class="bg on b${p.b}"></span>${sugata(p)}${p.st.map(stHtml).join('')}</span></span>`};
 function shutter(){album.unshift(snap());if(album.length>60)album.length=60;keepA();const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');ding([1568,2093],'square',.05);happy(900);
  const q=document.createElement('div');q.className='pola';q.innerHTML=shot(album[0],Math.min(300,$('stage').clientHeight*.6));$('stage').append(q);const a=$('albumB').getBoundingClientRect(),r=q.getBoundingClientRect(),x=a.left+a.width/2-r.left-r.width/2,y=a.top+a.height/2-r.top-r.height/2;
  q.animate([{transform:'scale(1.15) rotate(-3deg)',opacity:0},{transform:'rotate(-3deg)',opacity:1,offset:.12},{transform:'rotate(-3deg)',opacity:1,offset:.68},{transform:`translate(${x}px,${y}px) scale(.12)`,opacity:.7}],{duration:1500,easing:'ease-in-out'}).onfinish=()=>{q.remove();ding([1047])}}
@@ -51,7 +56,7 @@ function drawAlbum(){const b=$('abody');$('abar').hidden=open<0;$('abar').classL
 $('cameraB').onclick=shutter;$('albumB').onclick=()=>{open=-1;sure=false;$('album').hidden=false;drawAlbum();ding([659,784])};
 $('aclose').onclick=()=>{if(open>=0){open=-1;sure=false;drawAlbum()}else $('album').hidden=true;ding([523])};
 $('abody').onclick=e=>{const b=e.target.closest('.ph');if(b){open=+b.dataset.i;sure=false;drawAlbum();ding([784])}};
-const kiru=p=>{for(const k of['h','u','s','l','k','g','m','n','w','p','lu','b'])S[k]=p[k]??'';S.f=p.f||'tsuin';Object.assign(S.c,{f:0},p.c);S.st=p.st.map(a=>[...a]);drawSt();if(tab==='x')tab=mt;wear()};   // 記録した姿に着がえる
+const kiru=p=>{for(const k of['h','u','s','l','k','g','m','n','w','p','lu','b'])S[k]=p[k]??'';S.f=p.f||'tsuin';Object.assign(S.c,{f:0},p.c);S.st=p.st.map(a=>[...a]);S.x=p.x||0;S.z=p.z||0;ugokasu();tatsu();drawSt();if(tab==='x')tab=mt;wear()};   // 記録した姿に着がえる
 $('akiru').onclick=()=>{$('album').hidden=true;kiru(album[open]);ding([784,988,1175,1568])};
 $('akesu').onclick=()=>{if(!sure){sure=true;drawAlbum();say('この しゃしんを けす？');return}album.splice(open,1);keepA();open=-1;sure=false;drawAlbum();ding([392,262])};$('ayame').onclick=()=>{sure=false;drawAlbum();ding([659])};
 // ---------- お題（まちがいは なし。ぴったりの物があれば名前でほめる） ----------
