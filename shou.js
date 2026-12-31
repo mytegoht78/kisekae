@@ -8,7 +8,7 @@ const HEN=[['キラキラ アイドル','f:rooru2 h:ribon u:idol0 s:idol0 k:idol
  ['ほしの まほうつかい','f:hime4 h:hoshi u:hoshi0 s:hoshizora0 k:suniikaa0 g:hoshi0',1],['いちごの ようせい','f:mitsu5 h:ichigo u:ichigo0 s:mizutama0 k:enamel0 g:kago0',2],['おはなの ようせい','f:hime2 h:hana u:seetaa0 s:furiru0 k:ribon0 g:kago0',2],['こおりの プリンセス','f:hime3 h:tiara u:yuki0 s:yuki0 k:garasu0 g:paatii0',1],['クマさん','f:mitsu0 h:kuma u:kon0 s:chekku0 k:buutsu0 g:heart0 p:inu0',0],['うみの セーラーさん','f:poni3 h: u:seeraa0 s:puriitsu0 k:ribon0 g:usagi0',2]];
 const fuku=([,w,b])=>{const o={f:'tsuin',h:'',u:'idol',s:'idol',k:'idol',g:'',p:S.p,c:{},b,st:[],a:1};if(S.p)o.c['p'+S.p]=S.c['p'+S.p]||0;for(const x of w.split(' ')){const [,d,n,c]=x.match(/^(.):([a-z]*)(\d?)$/);o[d]=n;if(n&&d!=='h')o.c[ck(d,n)]=+c||0}o.lu=TSUNAGI.includes(o.u)?S.lu:o.u;return naosu(o)};
 const eda=p=>{const n=['u','k','g','p',...(TSUNAGI.includes(p.u)?[]:['s'])].filter(d=>p[d]).map(d=>`${d}_${p[d]}${p.c[d+p[d]]||0}`);if(p.h)n.push('h_'+p.h);n.push(ash(p,p.c['l'+p.l]||0));if(TESAGE.includes(p.g))n.push('te');return[...n,...kami({f:p.f||'tsuin',h:p.h},p.c.f||0).filter(Boolean)]};
-const yomu=p=>Promise.race([Promise.all(eda(p).map(n=>{const i=new Image;i.src=`img/${n}.webp`;return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]);   // 絵がそろうまで（長くても2.5秒）待つ
+const yomu=p=>Promise.race([Promise.all(eda(p).map(n=>{const i=new Image;i.src=`img/${n}.webp?v=2`;return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,2500))]);   // 絵がそろうまで（長くても2.5秒）待つ
 // ---------- へんしん ----------
 let isogashii=false,mae=null,nokori=[],barT;
 async function henshin(){if(isogashii)return;isogashii=true;hideBar();$('prize').hidden=true;$('odai').hidden||odai(-1);

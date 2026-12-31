@@ -104,7 +104,7 @@ const USHIRO=['poni','hime','bobu'];   // 体の後ろにも髪がある髪型
 const ck=(d,n)=>d==='f'?'f':d+n;   // 色の記録名。髪の色は髪型を変えても続く
 const kami=(o,c)=>[USHIRO.includes(o.f)?`b_${o.f}${c}`:'',`${o.h&&o.f==='poni'?'fh':'f'}_${o.f}${c}`,o.h&&o.h!=='neko'&&o.f==='tsuin'?'tama':''];   // 後ろの髪、頭、小物の上に出る玉
 const find=(d,n=S[d])=>DAN[d][1].find(x=>x[0]===n),iro=(d,n=S[d])=>S.c[ck(d,n)]||0,ash=(o,c)=>`${o.k?'lk':'l'}_${o.l}${c}`,na=(d,n=S[d])=>d==='h'?`h_${n}`:`${d}_${n}${iro(d,n)}`,keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const thumb=(d,n)=>d==='h'?`img/t_${n}.webp`:`img/t_${na(d,n)}.webp`,cache=[],load=x=>{const i=new Image;i.src=`img/${x}.webp`;cache.push(i)};
+const thumb=(d,n)=>d==='h'?`img/t_${n}.webp?v=2`:`img/t_${na(d,n)}.webp?v=2`,cache=[],load=x=>{const i=new Image;i.src=`img/${x}.webp?v=2`;cache.push(i)};
 addEventListener('load',()=>{for(const d in DAN)for(const x of DAN[d][1])if(x[0])d==='h'?load('h_'+x[0]):d==='f'?kami({f:x[0],h:x[0]==='poni'?'a':''},iro('f')).forEach(n=>n&&load(n)):x.slice(2).forEach((_,c)=>{load(`${d}_${x[0]}${c}`);if(d==='l')load(`lk_${x[0]}${c}`)})});
 // 音
 let ac;function ding(ns,type='sine',v=.12){if(!S.snd)return;try{ac??=new(window.AudioContext||webkitAudioContext);ac.resume();ns.forEach((n,i)=>{const t=ac.currentTime+i*.075,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=n;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+.45);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)})}catch{}}
@@ -120,7 +120,7 @@ function tick(ms){const dt=Math.min(.05,(ms-run)/1000);run=ms;g.clearRect(0,0,W,
 const hakaru=()=>$('stage').style.setProperty('--gw',$('girl').clientWidth+'px');addEventListener('resize',hakaru);hakaru();
 let ht;const happy=ms=>{const m=$('move');m.classList.add('happy');clearTimeout(ht);ht=setTimeout(()=>m.classList.remove('happy'),ms)},jump=()=>{const m=$('move');m.classList.remove('jump');void m.offsetWidth;m.classList.add('jump');setTimeout(petHop,140)},petHop=()=>{const p=$('petB');p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop')};
 (function blink(){setTimeout(()=>{if(!$('move').classList.contains('happy'))happy(130);blink()},2600+Math.random()*2600)})();
-function draw(){const one=TSUNAGI.includes(S.u);kami(S,iro('f')).forEach((n,i)=>{const e=$(['ushiro','kami','tama'][i]),v=`img/${n}.webp`;if(!n)e.removeAttribute('src');else if(e.getAttribute('src')!==v)e.src=v});for(const [d,id] of[['h','hat'],['u','u'],['s','s'],['l','l'],['k','k'],['g','g'],['p','p']]){const e=$(id),n=d==='l'?ash(S,iro('l')):na(d);if(!S[d]||d==='s'&&one)e.removeAttribute('src');else if(e.getAttribute('src')!==`img/${n}.webp`)e.src=`img/${n}.webp`}
+function draw(){const one=TSUNAGI.includes(S.u);kami(S,iro('f')).forEach((n,i)=>{const e=$(['ushiro','kami','tama'][i]),v=`img/${n}.webp?v=2`;if(!n)e.removeAttribute('src');else if(e.getAttribute('src')!==v)e.src=v});for(const [d,id] of[['h','hat'],['u','u'],['s','s'],['l','l'],['k','k'],['g','g'],['p','p']]){const e=$(id),n=d==='l'?ash(S,iro('l')):na(d);if(!S[d]||d==='s'&&one)e.removeAttribute('src');else if(e.getAttribute('src')!==`img/${n}.webp?v=2`)e.src=`img/${n}.webp?v=2`}
  $('te').style.display=TESAGE.includes(S.g)?'':'none';$('petB').hidden=!S.p;
  $('girl').classList.toggle('soto',SOTO.includes(S.u));
  $('tabs').innerHTML=Object.keys(DAN).map(d=>`<button class="tab" role="tab" data-t="${d}" aria-label="${DAN[d][0]}" aria-selected="${d===tab}"><img src="${thumb(d,S[d]||{h:'ribon',g:'heart',p:'usagi',k:'shiro'}[d])}" alt=""></button>`).join('');$('sealB').classList.toggle('on',tab==='x');
@@ -131,8 +131,8 @@ function draw(){const one=TSUNAGI.includes(S.u);kami(S,iro('f')).forEach((n,i)=>
  document.querySelectorAll('#stage>.bg').forEach((e,i)=>e.classList.toggle('on',i===S.b));$('place').innerHTML=`<div class="bg b${(S.b+1)%3}"></div>`;
  $('snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#f0588e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#f0588e"/>${S.snd?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;keep()}
 const wear=()=>{const c=$('clothes'),x=c.scrollLeft,y=c.scrollTop;draw();c.scrollLeft=x;c.scrollTop=y;happy(1100);jump();burst('star',26,[tab!=='x'&&find(tab)[2+iro(tab)]||'#f58fb4','#ffe27a','#ffffff'])};
-$('clothes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(tab==='x')return sealTap(b.dataset.x);S[tab]=b.dataset.n;if(tab==='u'&&!TSUNAGI.includes(S.u))S.lu=S.u;if(tab==='s'&&TSUNAGI.includes(S.u))S.u=S.lu;wear();ding([784,988,1175,1568])};
-$('colors').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.c[ck(tab,S[tab])]=+b.dataset.i;wear();ding([880,1175,1397])};
+$('clothes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(tab==='x')return sealTap(b.dataset.x);S[tab]=b.dataset.n;if(tab==='u'&&!TSUNAGI.includes(S.u))S.lu=S.u;if("sl".includes(tab)&&TSUNAGI.includes(S.u))S.u=S.lu;wear();ding([784,988,1175,1568])};
+$('colors').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.c[ck(tab,S[tab])]=+b.dataset.i;if("sl".includes(tab)&&TSUNAGI.includes(S.u))S.u=S.lu;wear();ding([880,1175,1397])};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=mt=b.dataset.t;draw();$('clothes').scrollTo(0,0);$('clothes').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});ding([988])};
 $('dice').onclick=()=>{const p=a=>a[Math.random()*a.length|0];for(const d in DAN){const x=p(DAN[d][1]);S[d]=x[0];if(x.length>3)S.c[ck(d,x[0])]=Math.random()*(x.length-2)|0}if(!TSUNAGI.includes(S.u))S.lu=S.u;wear();ding([523,659,784,1047,1319])};
 $('sealB').onclick=()=>{tab=tab==='x'?mt:'x';draw();$('clothes').scrollTo(0,0);ding([988])};   // もう一度おすと服えらびに戻る
@@ -144,4 +144,4 @@ document.addEventListener('contextmenu',e=>e.preventDefault());document.addEvent
 // 舞台が低い時（小さい画面・お題の表示中）は、右の5つのボタンが入る大きさに縮める
 new ResizeObserver(()=>{const g=$('stage'),h=g.clientHeight;g.classList.toggle('semai',h<360);g.style.setProperty('--rb',Math.max(34,Math.min(58,(h-44)/5|0))+'px')}).observe($('stage'));
 size();
-</script><script src="asobi.js"></script><script src="shou.js"></script></body></html>
+</script><!-- 絵や js を変えて公開する時は、?v= の数字をここと絵の読み込み（index/asobi/shou）で全部上げる。端末に残った古い絵を使わせないため --><script src="asobi.js?v=2"></script><script src="shou.js?v=2"></script></body></html>
