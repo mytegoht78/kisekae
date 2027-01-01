@@ -50,9 +50,11 @@ function shutter(){album.unshift(snap());if(album.length>60)album.length=60;keep
  const q=document.createElement('div');q.className='pola';q.innerHTML=shot(album[0],Math.min(300,$('stage').clientHeight*.6));$('stage').append(q);const a=$('albumB').getBoundingClientRect(),r=q.getBoundingClientRect(),x=a.left+a.width/2-r.left-r.width/2,y=a.top+a.height/2-r.top-r.height/2;
  q.animate([{transform:'scale(1.15) rotate(-3deg)',opacity:0},{transform:'rotate(-3deg)',opacity:1,offset:.12},{transform:'rotate(-3deg)',opacity:1,offset:.68},{transform:`translate(${x}px,${y}px) scale(.12)`,opacity:.7}],{duration:1500,easing:'ease-in-out'}).onfinish=()=>{q.remove();ding([1047])}}
 let open=-1,sure=false;
+for(const n of'daishi fuda hana teepu0 teepu1 teepu2 teepu3 kado ribon usagi neko haato'.split(' ')){const i=new Image;i.fetchPriority='low';i.src=`img/al_${n}.webp`;cache.push(i)}   // アルバムの飾りの先読み
+const hari=n=>`--k:${[-2.5,1.8,-1.2,2.6,-1.9,1.1,2.2][n%7]}deg;--t:${[-4,3,5,-2,-6][n%5]}deg;--i:url(img/al_teepu${n%4}.webp)`;   // 写真の傾きとテープ。とった順の番号で決めるので、写真が増えても変わらない
 function drawAlbum(){const b=$('abody');$('abar').hidden=open<0;$('abar').classList.toggle('sure',sure);
- if(open>=0){const h=Math.min(innerHeight-190,(innerWidth-60)/album[open].a);b.className='one';b.innerHTML=shot(album[open],h);return}
- b.className='';b.innerHTML=album.length?album.map((p,i)=>`<button class="ph" data-i="${i}" aria-label="${i+1}まいめの しゃしん">${shot(p,innerWidth<700?150:210)}</button>`).join(''):`<p class="none">まだ しゃしんが ないよ<br>カメラで とってみてね</p>`}
+ $('album').classList.toggle('hitotsu',open>=0);if(open>=0){b.className='one';b.innerHTML='';const h=Math.min(b.clientHeight-62,(innerWidth-50)/album[open].a);b.innerHTML=`<div class="dai">${shot(album[open],h)}${'<i class="kado"></i>'.repeat(4)}</div>`;return}
+ b.className='';b.innerHTML=album.length?album.map((p,i)=>`<button class="ph" style="${hari(album.length-i)}" data-i="${i}" aria-label="${i+1}まいめの しゃしん">${shot(p,Math.min(210,innerHeight*.42,((innerWidth-62)/2-14)/p.a))}</button>`).join(''):`<p class="none">まだ しゃしんが ないよ<br>カメラで とってみてね</p>`}
 $('cameraB').onclick=shutter;$('albumB').onclick=()=>{open=-1;sure=false;$('album').hidden=false;drawAlbum();ding([659,784])};
 $('aclose').onclick=()=>{if(open>=0){open=-1;sure=false;drawAlbum()}else $('album').hidden=true;ding([523])};
 $('abody').onclick=e=>{const b=e.target.closest('.ph');if(b){open=+b.dataset.i;sure=false;drawAlbum();ding([784])}};
